@@ -1,7 +1,7 @@
-import {fresh,nearest,totals,advanceWind} from "./world.js"
+import {fresh,nearest,totals,advanceWind,living,work} from "./world.js"
 
 export const views = {
-  cover:[2280,1410,.775],
+  cover:[2300,1560,.96],
   town:[3070,1440,1.03],
   falls:[3510,2260,.93],
   atlas:[2400,1600,.227]
@@ -44,13 +44,28 @@ export function stage(name) {
   state.shot = name
   state.time = 4.2
   state.stride = 2.1
-  setCommissions(state,name)
+  if(name!=="cover") state.lookAhead=0
+  if(name!=="cover") setCommissions(state,name)
   switch (name) {
     case "cover":
-      state.x = 2480
-      state.y = 1418
+      for(const t of state.tasks) if(!t.done) t.creep=24
+      for(const t of state.tasks.slice(1,4)) t.done=false
+      for(const t of state.tasks.slice(1,3)) {
+        state.x=t.x
+        state.y=t.y+65
+        work(state,true,1)
+        state.words.length=0
+        t.settle=0
+      }
+      state.tasks[3].creep=5
+      state.x=2200
+      state.y=1800
+      work(state,true,1)
+      state.x=2175
+      state.y=1625
+      for(let i=0;i<24;i++) living(state,1/60)
       state.focus = nearest(state,true)
-      state.progress = .73
+      state.progress = .58
       advanceWind(state,24)
       break
     case "town":
@@ -72,5 +87,6 @@ export function stage(name) {
       state.atlas = true
       break
   }
+  if(name!=="cover") living(state,0)
   return state
 }

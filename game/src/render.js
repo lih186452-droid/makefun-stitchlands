@@ -16,6 +16,7 @@ import {
   onRoad,
   counts,
   nearest,
+  integrity, limit, growthRate, distance,
   names,
   totals
 } from "./world.js"
@@ -72,6 +73,7 @@ import {
 const cloth = coast.flat()
 const sea = "#1c3044"
 const grass = "#4e7754"
+const clay = "#b55439"
 const stone = "#b38970"
 const silver = "#acc2be"
 const water = "#438ab3"
@@ -184,7 +186,6 @@ function lanes(c,rng) {
   for (const route of paths) {
     line(c,route.flat(),wood,31)
     line(c,route.flat(),paper,26)
-    dash(c,route.flat(),oak,4,6,9)
   }
   for (const [size,color] of [
     [118,"#653a36"],
@@ -402,7 +403,7 @@ function hay(c) {
 function cushion(c) {
   shadow(c,0,0,33,8)
   oval(c,0,-19,31,20,wine)
-  oval(c,0,-24,28,15,red,ink,2)
+  oval(c,0,-24,28,15,clay,ink,2)
   for (const i of [-1,0,1]) {
     line(c,[i*9,-32,i*22,-61+i*7],ink,3)
     dot(c,i*22,-61+i*7,5,i?gold:sky,ink,2)
@@ -414,7 +415,7 @@ function post(c,sign) {
   shadow(c,0,0,21,6)
   if (!sign) {
     box(c,-13,-39,26,40,cream,ink,3,8)
-    line(c,[-12,-24,12,-24],red,5)
+    line(c,[-12,-24,12,-24],clay,5)
     dot(c,0,-12,3,ink,null)
     return
   }
@@ -451,7 +452,7 @@ function cottage(c,index) {
   hatch(c,40,-63,17,54)
   rough(c,[12,-96,19,-135,42,-132,37,-88],wood)
   box(c,15,-140,32,10,oak)
-  const roof = [red,wine,"#cb4730"][index]
+  const roof = [clay,wine,"#b56444"][index]
   rough(c,[
     -71,-70,
     -29,-129,
@@ -529,11 +530,11 @@ function mill(c) {
   dot(c,7,-24,4,gold)
   windowPane(c,39,-52)
   oval(c,0,-171,71,19,wine)
-  rough(c,[-68,-172,-20,-231,2,-256,64,-171],red,4)
+  rough(c,[-68,-172,-20,-231,2,-256,64,-171],clay,4)
   line(c,[-50,-176,-3,-237],coral,5)
   spool(c,0,-246,38,43,red)
   line(c,[0,-268,0,-311],ink,5)
-  poly(c,[0,-310,54,-297,0,-282],red)
+  poly(c,[0,-310,54,-297,0,-282],teal)
   hay(c)
 }
 
@@ -633,7 +634,7 @@ function tower(c) {
   rough(c,[-58,0,-26,-201,30,-201,63,0],cream,5)
   for (const y of [-48,-120,-182]) {
     const w = 56+y*.14
-    poly(c,[-w,y,w,y-14,w-4,y-44,-w+5,y-30],red)
+    poly(c,[-w,y,w,y-14,w-4,y-44,-w+5,y-30],clay)
   }
   windowPane(c,-10,-80)
   needle(c,0,-111,243)
@@ -665,7 +666,16 @@ function scatter(c,rng) {
     if (paths.some(l=>lineDistance(x,y,l)<69)) continue
     if (lineDistance(x,y,river)<160) continue
     if (obstacles.some(([a,b,r])=>Math.hypot(x-a,y-b)<r+85)) continue
-    if (x>1790 && x<2870 && y>1050 && y<2090) continue
+    if(i%11===0) hatch(c,x,y,66,22,shade,9)
+    if (x>1790 && x<2870 && y>1050 && y<2090) {
+      if(i%4===0 && Math.abs(y-1530+(x-2500)*.606)>240) {
+        at(c,x,y,-.13)
+        if(i%8===0) fence(c)
+        else hay(c)
+        end(c)
+      }
+      continue
+    }
     const kind = i%19
     const s = .54+rng()*.55
     props.push([x,y,()=>{
@@ -719,12 +729,10 @@ function landscape() {
     [1370,2260,peak,1.3],
     [1190,2320,peak,1],
     [1550,2330,peak,.93],
-    [2860,1490,awning,red],
+    [2860,1490,awning,clay],
     [3290,1580,awning,teal],
     [3120,1260,laundry],
     [2790,1180,laundry],
-    [2160,1640,sheep],
-    [2230,1690,sheep],
     [2630,1810,cushion],
     [2610,1180,tree,true],
     [2690,1160,tree,true],
@@ -751,7 +759,7 @@ function chicken(c,phase) {
   poly(c,[-9,-10,-22,-24,-4,-19],teal,ink,2)
   oval(c,0,-14,14,10,cream,ink,2)
   at(c,10,-16,Math.max(0,Math.sin(phase))*1.8)
-  dot(c,2,-15,5,red,ink,2)
+  dot(c,2,-15,5,clay,ink,2)
   dot(c,2,-8,8,snow,ink,2)
   poly(c,[9,-10,17,-6,9,-4],gold,ink,1.5)
   dot(c,4,-9,2,ink,null)
@@ -763,7 +771,7 @@ function person(c,t,index) {
   for (const k of [-1,1]) {
     line(c,[k*7,-21,k*(9+4*Math.sin(t)),0],ink,7)
   }
-  poly(c,[-12,-48,12,-48,21,-10,-18,-10],[teal,red,blue,wood][index%4])
+  poly(c,[-12,-48,12,-48,21,-10,-18,-10],[teal,clay,blue,wood][index%4])
   box(c,-10,-34,21,22,cream,ink,2,4)
   dot(c,0,-59,16,index%2?"#ce8054":"#f4b574")
   dot(c,9,-60,2,ink,null)
@@ -819,7 +827,7 @@ function cycle(c,stride) {
   box(c,-106,-73,79,11,oak)
   spool(c,-71,-110,61,79,red,-.13)
   needle(c,79,-74,145,.12)
-  thread(c,[-74,-131,-80,-226,33,-151,95,-204],6,true)
+  thread(c,[-74,-131,-80,-226,33,-151,95,-204],9,true)
   line(c,[39,-94,84,-87],ink,7)
   line(c,[39,-94,84,-87],gold,3)
   eye(c,80,-86,9)
@@ -849,7 +857,7 @@ function tailor(c,t,riding,moving,stride) {
     -86,-53+wave,
     -49,-42,
     -5,-41
-  ],red,4)
+  ],wine,4)
   dash(c,[-13,-48,-50,-51,-92,-65+wave,-tail+13,-57+wave],cream,2,7,5)
   if (riding) {
     line(c,[-12,-8,20,3,17+step,29],ink,22)
@@ -871,12 +879,12 @@ function tailor(c,t,riding,moving,stride) {
   dot(c,-10,-73,8,"#ffc783",ink,2)
   at(c,-5,-98,-.12)
   box(c,-29,-34,56,35,oak,ink,4,11)
-  box(c,-30,-14,58,13,red)
+  box(c,-30,-14,58,13,teal)
   oval(c,1,0,49,10,gold,ink,4)
   line(c,[-38,-2,-15,-5,23,-4],cream,3)
   needle(c,-15,-13,46,-.6)
   end(c)
-  oval(c,-3,-50,31,11,red,ink,4,-.08)
+  oval(c,-3,-50,31,11,wine,ink,4,-.08)
   line(c,[-24,-54,0,-51],coral,3)
   const hand = riding?[29,-40]:[34,-27]
   if (!riding) needle(c,41,-12,102,.35)
@@ -908,12 +916,14 @@ function player(c,state) {
   end(c)
 }
 
-function rip(c,item,progress) {
-  at(c,item.x,item.y,item.rotation)
-  const gap = item.done?0:42*(1-progress*.8)
+function rip(c,item,progress,time) {
+  at(c,item.x+item.shake*12*Math.sin(time*68),item.y,item.rotation)
+  const gap = item.done?0:(42+item.creep)*(1-progress**3*.88)
   if (item.done) {
     box(c,-56,-45,112,90,"#f3c98b",null)
     line(c,[-57,0,-12,4,20,-3,57,0],wood,4)
+    for(let i=-40;i<=40;i+=20) for(const k of [-1,1])
+      line(c,[i,14*k,i+7,k*(45+item.settle*54)],shade,4)
   } else {
     const h = gap
     poly(c,[
@@ -928,6 +938,11 @@ function rip(c,item,progress) {
     ],dark,ink,5)
     for (const k of [-1,1]) {
       at(c,0,0,0,k,k)
+      const reach=(60+item.creep*2)*(1+.14*Math.sin(time*4+item.x+k))
+      const crack=[0,h,11,h+reach*.32,4,h+reach*.54,26,h+reach*.77,23,h+reach]
+      line(c,crack,"#503244a0",10)
+      line(c,crack,snow,5)
+      line(c,[4,h+reach*.54,-14,h+reach*.63,-18,h+reach*.83],snow,2)
       rough(c,[
         -56,h+18,
         -56,h,
@@ -944,14 +959,17 @@ function rip(c,item,progress) {
       end(c)
     }
   }
-  const offset = item.done?40:gap+27
+  const offset = item.done?44-18*item.settle:gap+23
   for (const k of [-1,1]) {
     for (const side of [-1,1]) eye(c,k*33,side*offset,15)
   }
   if (item.done || progress>0) {
     for (const k of [-1,1]) {
       const p = item.done?1:Math.max(0,Math.min(1,progress*2-(k===1?1:0)))
-      if (p) thread(c,[-33,k*offset,-33+66*p,k*offset*(1-2*p)],18)
+      if(p && progress && progress<.9) {
+        const loop=98*Math.sin(progress*Math.PI/.9)
+        thread(c,[-33,k*offset,-33-loop,k*(offset+loop),33+loop,-k*offset,-33+66*p,k*offset*(1-2*p)],14,true)
+      } else if(p) thread(c,[-33,k*offset,-33+66*p,k*offset*(1-2*p)],21)
     }
   }
   end(c)
@@ -967,7 +985,7 @@ function frayingEdge(c,state) {
   const slack = (1-progress)*(.35+.65*growth)
   const t = state.time
   const wind = 1+.12*Math.sin(t*2.3)+.07*Math.sin(t*5.1)
-  const h = 42*(1-progress*.8)
+  const h = (42+edge.creep)*(1-progress**3*.88)
   at(c,edge.x,edge.y,edge.rotation)
   at(c,0,h)
   const bite = 19*slack
@@ -1007,6 +1025,59 @@ function frayingEdge(c,state) {
   end(c)
 }
 
+function danger(c,s) {
+  const open=s.tasks.filter(t=>!t.done && t.kind!==1)
+  let critical
+  for(const t of open) {
+    if((t!==s.focus || !s.progress) && t.creep<limit &&
+        (!critical || distance(t,s)<distance(critical,s))) critical=t
+  }
+  const pulse=Math.sin(s.time*4)
+  for(let i=0;i<open.length;i++) {
+    const first=open[i]
+    while(open[i+1] && first.kind===0 && open[i+1].kind===0 &&
+      distance(open[i],open[i+1])<115) i++
+    const last=open[i]
+    at(c,(first.x+last.x)/2,(first.y+last.y)/2,first.rotation)
+    c.setLineDash([16,12])
+    c.lineDashOffset=-s.time*14
+    c.beginPath()
+    c.ellipse(0,0,151+distance(first,last)/2,145+pulse*5,0,0,Math.PI*2)
+    c.strokeStyle=cream
+    c.lineWidth=6
+    c.stroke()
+    c.strokeStyle=red
+    c.lineWidth=3.5
+    c.stroke()
+    end(c)
+  }
+  return critical
+}
+
+function creatures(c,s) {
+  for(const a of s.flock) {
+    const running=Math.hypot(a.vx,a.vy)>40
+    at(c,a.x,a.y-(running?12*Math.abs(Math.sin(s.time*14+a.x*.02)):0),running?-.14*Math.sign(a.vx):0,a.vx<0?-1:1,1)
+    if(running) for(let i=0;i<3;i++) line(c,[-34,-10-i*9,-51-i*6,-10-i*9],ink,2.5)
+    sheep(c)
+    end(c)
+  }
+  for(const m of s.mites) {
+    at(c,m.x,m.y,.18*Math.sin(s.time*16+m.x),m.flee>0?.8:1)
+    const spikes=[]
+    for(let i=0;i<24;i++) {
+      const r=i%2?15:25+3*Math.sin(i+s.time*12)
+      spikes.push(r*Math.cos(i*Math.PI/12),r*Math.sin(i*Math.PI/12))
+    }
+    poly(c,spikes,"#171420",cream,1.5)
+    for(const k of [-1,1]) {
+      oval(c,k*6,-3,4,6,snow,null)
+      dot(c,k*6-1,-2,2,ink,null)
+    }
+    end(c)
+  }
+}
+
 function tasks(c,state) {
   for (const item of state.tasks) {
     if (item.kind===1) {
@@ -1017,23 +1088,25 @@ function tasks(c,state) {
         spark(c,item.x+25,y-18,9)
       }
     } else {
-      rip(c,item,item===state.focus?state.progress:0)
+      rip(c,item,item===state.focus?state.progress:0,state.time)
     }
   }
   frayingEdge(c,state)
 }
 
 function pull(c,state) {
-  if (!state.progress || !state.focus) return
+  if (!state.focus || state.focus.kind===1 || state.focus.done) return
   const {x,y} = state.focus
   const dir = state.facing
   const dx = state.riding?119:85
   const dy = state.riding?255:151
+  const slack=1-state.progress**4
+  needle(c,x+27,y-6,164,-.24)
   thread(c,[
     state.x+dir*dx,state.y-dy,
-    state.x+dir*221,state.y-dy-55,
-    x+99,y-88,
-    x+27,y-6
+    state.x+dir*(135+115*slack),state.y-dy-105*slack,
+    x+120,y-176-120*slack,
+    x-8,y-149
   ],11,true)
   const a = -Math.PI/2
   arc(c,x+88,y+43,23,0,Math.PI*2,ink,11)
@@ -1082,7 +1155,7 @@ function compass(c,x,y,s) {
   at(c,x,y,0,s)
   dot(c,0,0,19,paper,ink,2)
   for (let i=0;i<4;i++) {
-    poly(c,[-6,0,0,-26,6,0],i===0?red:cream,ink,2)
+    poly(c,[-6,0,0,-26,6,0],i===0?teal:cream,ink,2)
     poly(c,[0,0,0,-25,6,0],ink,null)
     c.rotate(Math.PI/2)
   }
@@ -1093,7 +1166,7 @@ function compass(c,x,y,s) {
 
 function marker(c,x,y,s) {
   at(c,x,y,0,s)
-  dot(c,0,0,12,red,snow,5)
+  dot(c,0,0,12,teal,snow,5)
   dot(c,0,0,15,null,ink,2)
   poly(c,[-7,6,0,-9,7,6,0,3],cream,ink,1.5)
   end(c)
@@ -1146,18 +1219,31 @@ function minimap(c,state) {
     box(c,a-72,b-74,144,145,wood,ink,26)
     poly(c,[a-95,b-56,a,b-163,a+95,b-56],cream,ink,24)
   }
-  for (const item of state.tasks) {
+  const road=state.tasks.filter(t=>t.kind===0)
+  const markers=state.tasks.filter(t=>t.kind!==0)
+  for(const done of [false,true]) {
+    const group=road.filter(t=>t.done===done)
+    if(group.length) markers.push(group[done?0:group.length-1])
+  }
+  for (const item of markers) {
     if (item.done) continue
     if (item.kind===1) {
       dot(c,item.x,item.y,85,gold,ink,28)
     } else {
-      dot(c,item.x,item.y,68,dark,cream,18)
+      const r=107+24*Math.sin(state.time*5)
+      dot(c,item.x,item.y,r+42,ink,cream,22)
+      for(const k of [-1,1]) line(c,[item.x-r,item.y-k*r,item.x+r,item.y+k*r],red,60)
     }
+  }
+  for(const t of markers) if(t.done && t.kind!==1) {
+    dot(c,t.x,t.y,112,"#29754c",snow,22)
+    line(c,[t.x-61,t.y,t.x-15,t.y+45,t.x+62,t.y-51],snow,25)
   }
   if (state.target) pennant(c,state.target.x,state.target.y,11)
   marker(c,state.x,state.y,11)
   end(c)
   compass(c,27,36,.7)
+  if(state.banner) box(c,0,0,w,h,null,snow,6+4*Math.sin(state.banner*13),7)
   box(c,156,142,79,24,ink,ink,2,4)
   label(c,"M   ATLAS",195,155,13,cream)
   end(c)
@@ -1269,7 +1355,7 @@ function commission(c,state,near) {
   at(c,25,compact?665:637,-.023,compact ? .82 : 1)
   card(c,315,145)
   dot(c,154,3,9,wine)
-  dot(c,157,0,7,red,ink,2)
+  dot(c,157,0,7,gold,ink,2)
   dot(c,159,-2,2,snow,null)
   label(c,state.won?"ALL COMMISSIONS":"COMMISSION   0"+(kind+1),20,26,13,wood,"left")
   text(c,state.won?"World Mended":names[kind],19,54,26,ink,"left")
@@ -1385,7 +1471,7 @@ function navigation(c,state) {
     const dy = state.target.y-state.y
     const angle = Math.atan2(dy,dx)
     at(c,640+Math.cos(angle)*258,400+Math.sin(angle)*237,angle)
-    poly(c,[19,0,-10,-12,-4,0,-10,12],red,cream,3)
+    poly(c,[19,0,-10,-12,-4,0,-10,12],teal,cream,3)
     end(c)
   }
   if (!state.shot) {
@@ -1393,6 +1479,44 @@ function navigation(c,state) {
       ? "WASD   Ride      E   Walk      P   Help"
       : "E   Ride      Q   Recall      P   Help"
     strip(c,help,764,339)
+  }
+}
+
+function status(c,s,critical) {
+  const minutes=480+Math.floor(s.time*4)
+  const clock=n=>String(n).padStart(2,"0")
+  at(c,569,19)
+  box(c,0,0,252,68,ink,cream,3,9)
+  label(c,"WORLD INTEGRITY  "+integrity(s)+"%",119,20,17,snow)
+  if(critical) poly(c,[228,13,236,13,236,21,241,21,232,30,223,21,228,21],red,null)
+  for(let i=0;i<5;i++) {
+    label(c,"NESWN"[i],18+i*54,49,14,paper)
+    if(i<4) for(let j=1;j<6;j++) line(c,[18+i*54+j*9,47,18+i*54+j*9,51],oak,1)
+  }
+  const target=critical || s.tasks.find(t=>!t.done && t.kind!==1)
+  if(target) {
+    const x=18+216*((Math.atan2(target.x-s.x,s.y-target.y)/Math.PI/2+1)%1)
+    poly(c,[x-7,32,x+7,32,x,43],red,snow,1)
+  }
+  end(c)
+  box(c,1052,96,198,33,ink,cream,2,7)
+  label(c,"DAY "+(1+Math.floor(minutes/1440))+"   •   "+clock(Math.floor(minutes/60)%24)+":"+clock(minutes%60),1151,113,16,paper)
+  if(s.banner) strip(c,"REGION SECURED",120,275)
+}
+
+function feedback(c,s,t) {
+  if(t) {
+    const offset=distance(s,t)>320 ? 0 : 216
+    at(c,t.x+offset,t.y+(offset?102:146),-.06)
+    box(c,-78,-18,156,36,ink,cream,2,6)
+    label(c,"CREEP   "+Math.ceil((limit-t.creep)/growthRate)+"s",0,0,19,snow)
+    end(c)
+  }
+  for(const p of s.words) {
+    at(c,p.x-267,p.y-55*(1.45-p.life),-.11)
+    c.globalAlpha=Math.min(1,p.life*3)
+    text(c,p.value,0,0,26,p.value.startsWith("COMBO")?gold:snow,"center","Arial",ink,7)
+    end(c)
   }
 }
 
@@ -1408,19 +1532,34 @@ export function createRenderer(canvas,scale) {
     at(c,640,400,0,z)
     c.translate(-x,-y)
     c.drawImage(ground,0,0)
+    for(const path of paths) {
+      at(c,0,0)
+      if(state.tasks.some(t=>!t.done && t.kind!==1 && lineDistance(t.x,t.y,path)<400)) c.globalAlpha=.25
+      dash(c,path.flat(),oak,4,6,9)
+      end(c)
+    }
     sails(c,state.time)
     wheel(c,state.time)
     if (Math.abs(x-3100)<1250 || z<.5) {
       market(c,state.time)
     }
+    const critical=z>.4 && danger(c,state)
     tasks(c,state)
+    if(z>.4) creatures(c,state)
     if (z>.4) signs(c)
     if (state.target) {
       pennant(c,state.target.x,state.target.y,1.4)
     }
     particles(c,state)
+    for(const p of state.trail) {
+      at(c,p.x,p.y-27)
+      c.globalAlpha=p.life
+      curve(c,[-24,0,37,-48,34,38,-24,0],red,5)
+      end(c)
+    }
     player(c,state)
     pull(c,state)
+    if(z>.4) feedback(c,state,critical)
     end(c)
     const overview = state.atlas || state.victory>1.35 && state.victory<4.45
     if (overview) {
@@ -1428,6 +1567,7 @@ export function createRenderer(canvas,scale) {
     } else if (!state.victory) {
       title(c,state.shot==="cover")
       measuringTape(c,state)
+      status(c,state,critical)
       commission(c,state,near)
       minimap(c,state)
       prompt(c,state,near,view)

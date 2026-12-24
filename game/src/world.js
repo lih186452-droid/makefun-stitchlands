@@ -297,7 +297,7 @@ function task(kind,x,y,rotation=0) {
     x,
     y,
     rotation,
-    done:false
+    done:false, creep:0, shake:0, settle:0
   }
 }
 
@@ -341,7 +341,7 @@ function touchesTear(item,x,y) {
   const dy = y-item.y
   const c = Math.cos(item.rotation)
   const s = Math.sin(item.rotation)
-  return Math.abs(dx*c+dy*s)<56 && Math.abs(dy*c-dx*s)<49
+  return Math.abs(dx*c+dy*s)<55 && Math.abs(dy*c-dx*s)<49+item.creep
 }
 
 export function blocked(state,x,y,riding=state.riding) {
@@ -377,16 +377,23 @@ export function nearest(state,local=false) {
 }
 
 export function fresh() {
+  const tasks = commissions()
+  for (const t of tasks.slice(0,4)) t.done = true
+  const flock = []
+  for (const [x,y] of [[2350,1448],[2650,1584],[1500,1200],[3290,1850],[2120,2180],[2920,1040]]) {
+    for(let i=0;i<6;i++) flock.push({x:x+i*61,y:y-i*34+(i%2)*55,vx:0,vy:0})
+  }
   return {
-    x:2440,
-    y:1450,
+    x:2175,
+    y:1625,
     bike:null,
     riding:true,
     facing:1,
     motion:0,
     time:0,
     stride:0,
-    tasks:commissions(),
+    tasks, flock, mites:[], trail:[], words:[], combo:0, banner:0, lookAhead:125,
+    dustRandom:seeded(217),
     focus:null,
     progress:0,
     pickup:0,
@@ -400,6 +407,89 @@ export function fresh() {
     timeout:0,
     windAge:0,
     windEdge:null
+  }
+}
+
+export const limit = 36
+export const growthRate = .6
+export function integrity(s) {
+  let sewn=0, open=0
+  for(const t of s.tasks) {
+    if(t.kind===1) continue
+    if(t.done) sewn+=110
+    else open+=110+2*t.creep
+  }
+  return Math.round(100*sewn/(sewn+open))
+}
+
+function float(s,t,value,offset=0) {
+  s.words.push({x:t.x,y:t.y-112-offset,value,life:1.45})
+}
+
+function closest(p,list) {
+  let best
+  for(const t of list) if(!best || distance(t,p)<distance(best,p)) best=t
+  return best
+}
+
+export function living(s,dt) {
+  const open=[], sewn=[]
+  for(const t of s.tasks) {
+    if(t.kind===1) continue
+    t.shake=Math.max(0,t.shake-dt)
+    t.settle=Math.max(0,t.settle-dt)
+    if(t.done) { sewn.push(t); continue }
+    open.push(t)
+    if(t!==s.focus || !s.progress) t.creep=Math.min(limit,t.creep+dt*growthRate)
+    if(!s.mites.some(m=>m.home===t)) {
+      const side=open.length%2?1:-1
+      s.mites.push({home:t,x:t.x-side*Math.sin(t.rotation)*55,y:t.y+side*Math.cos(t.rotation)*55,flee:0})
+    }
+  }
+  s.banner=Math.max(0,s.banner-dt)
+  const pan=s.focus?.kind===0 && !s.focus.done ? 125 : 0
+  s.lookAhead+=(pan-s.lookAhead)*Math.min(1,dt*5)
+  for(const list of [s.words,s.trail]) {
+    for(const p of list) p.life-=dt
+    while(list.length && list[0].life<=0) list.shift()
+  }
+  if(s.riding && s.motion && (!s.trail.length || distance(s,s.trail.at(-1))>18))
+    s.trail.push({x:s.x,y:s.y,life:.8})
+  for(const a of s.flock) {
+    const danger=closest(a,[s,...open])
+    const d=distance(a,danger)
+    const angle=d<155?Math.atan2(a.y-danger.y,a.x-danger.x):s.time*.5+a.x*.01
+    const speed=d<155?155:8
+    a.vx+=(speed*Math.cos(angle)-a.vx)*dt*6
+    a.vy+=(speed*Math.sin(angle)-a.vy)*dt*6
+    const x=a.x+a.vx*dt,y=a.y+a.vy*dt
+    if(inside(x,y) && lineDistance(x,y,river)>105) Object.assign(a,{x,y})
+    if(d<155 && s.dustRandom()<dt*10)
+      s.effects.push({x:a.x,y:a.y,vx:-a.vx*.25,vy:-22,dust:true,life:.38})
+  }
+  s.mites=s.mites.filter(m=>!m.home.done)
+  for(const m of s.mites) {
+    if(s.riding && distance(s,m)<100) {
+      m.flee=.65
+      m.angle=Math.atan2(m.y-s.y,m.x-s.x)
+    }
+    const target=closest(m,sewn)
+    if(!target) continue
+    if(m.flee>0) {
+      m.flee-=dt
+      m.x+=Math.cos(m.angle)*dt*235
+      m.y+=Math.sin(m.angle)*dt*235
+    } else if(distance(m,target)<28) {
+      target.shake=.55
+      if(s.combo) float(s,target,"NIBBLED!")
+      s.combo=0
+      m.x=m.home.x
+      m.y=m.home.y+55
+    } else {
+      const a=Math.atan2(target.y-m.y,target.x-m.x)
+      m.x+=Math.cos(a)*dt*22
+      m.y+=Math.sin(a)*dt*22
+    }
   }
 }
 
@@ -485,10 +575,20 @@ export function work(state,held,dt) {
       state.progress = 0
       return
     }
-    state.progress += dt/.85
+    state.progress += dt/(.85+item.creep/60)
     if (state.progress<1) return
   }
   item.done = true
+  if(item.kind!==1) {
+    state.combo++
+    item.settle=.45
+    float(state,item,"+"+Math.round(110+2*item.creep)+"m SEWN")
+    float(state,item,"COMBO x"+state.combo,36)
+    if(item.kind===2 || !state.tasks.some(t=>t.kind===0 && !t.done)) {
+      state.banner=2
+      float(state,item,"PATCH RESTORED",72)
+    }
+  }
   state.progress = 0
   if (state.tasks.every(t=>t.done)) {
     state.won = true

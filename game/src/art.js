@@ -263,7 +263,7 @@ export function pennant(c,x,y,s=1) {
   shadow(c,0,0,12,5)
   line(c,[0,0,0,-52],ink,5)
   line(c,[0,-1,0,-50],paper,2)
-  poly(c,[0,-52,40,-42,0,-28],red)
+  poly(c,[0,-52,40,-42,0,-28],teal)
   line(c,[6,-47,21,-43],cream,2)
   dot(c,0,-54,4,gold,ink,2)
   end(c)

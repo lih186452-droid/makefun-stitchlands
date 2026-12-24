@@ -1,5 +1,6 @@
 import {
   fresh,
+  living,
   footpath,
   move,
   toggleRide,
@@ -100,6 +101,7 @@ export function update(state,keys,dt) {
       }
     }
     advanceWind(state,dt)
+    living(state,dt)
   }
   updateEffects(state,dt)
   birds(state.time)
@@ -116,7 +118,7 @@ export function camera(state) {
   const k = smooth(Math.min(1,state.victory/1.4,(6-state.victory)/1.6))
   const [x,y,z] = views.atlas
   return [
-    state.x+(x-state.x)*k,
+    state.x+state.lookAhead*(1-k)+(x-state.x)*k,
     state.y-60+(y-state.y+60)*k,
     rideScale+(z-rideScale)*k
   ]
