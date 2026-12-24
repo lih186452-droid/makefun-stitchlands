@@ -1,0 +1,6 @@
+[
+  {"name":"cover","query":"?shot=cover","file":"screenshots/1-cover.jpg"},
+  {"name":"town","query":"?shot=town","file":"screenshots/2-town.jpg"},
+  {"name":"falls","query":"?shot=falls","file":"screenshots/3-falls.jpg"},
+  {"name":"atlas","query":"?shot=atlas","file":"screenshots/4-atlas.jpg"}
+]

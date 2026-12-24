@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172638">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+  <title>Stitchlands • The King's Road</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #142131;
+    }
+    body {
+      display: grid;
+      place-items: center;
+    }
+    canvas {
+      width: min(100vw, 160vh);
+      height: min(100vh, 62.5vw);
+      cursor: crosshair;
+      touch-action: none;
+      outline-offset: -3px;
+    }
+    canvas:focus-visible {
+      outline: 2px dashed wheat;
+    }
+  </style>
+</head>
+<body>
+  <canvas width="1280" height="800" tabindex="0"
+          aria-describedby="instructions"
+          aria-label="Stitchlands. Ride with WASD or arrows. Hold space near eyelets. E switches between riding and walking. M opens the atlas. P pauses and shows controls.">
+    Stitchlands needs a browser with Canvas support.
+  </canvas>
+  <p id="instructions" hidden>
+    Q calls the tricycle. Click the world or either map to set a pennant.
+    Walk to each gold button to collect it. R restarts all commissions.
+  </p>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+// Distances are measured in cloth pixels. Coordinates refer to ground contact.
+export const width = 4800
+export const height = 3200
+
+export const coast = [
+  [220,1370],
+  [370,1160],
+  [330,910],
+  [580,740],
+  [920,760],
+  [1040,530],
+  [1410,420],
+  [1650,480],
+  [1900,390],
+  [2080,450],
+  [2310,190],
+  [2590,140],
+  [2760,370],
+  [3010,490],
+  [3360,360],
+  [3740,470],
+  [3900,690],
+  [4180,620],
+  [4430,900],
+  [4380,1200],
+  [4620,1470],
+  [4490,1680],
+  [4560,1900],
+  [4330,2040],
+  [4270,2370],
+  [4110,2660],
+  [3820,2720],
+  [3540,2950],
+  [3310,2890],
+  [3030,3020],
+  [2740,2840],
+  [2480,2930],
+  [2200,2760],
+  [1880,2980],
+  [1510,2920],
+  [1360,2760],
+  [1030,2810],
+  [840,2550],
+  [550,2510],
+  [410,2200],
+  [530,2030],
+  [290,1850],
+  [360,1630]
+]
+
+export const places = [
+  [1940,1360,"Spindle Mill"],
+  [2980,1320,"Buttonbury"],
+  [2350,1370,"The King's Road"],
+  [1370,2340,"Thimble Peaks"],
+  [3530,2320,"Ribbon Falls"],
+  [2470,600,"Needle Point"]
+]
+
+export const loop = [
+  [890,1470],
+  [1020,1120],
+  [1400,850],
+  [1800,890],
+  [2130,760],
+  [2470,660],
+  [2780,810],
+  [3210,770],
+  [3540,950],
+  [3890,1000],
+  [4020,1310],
+  [3930,1620],
+  [4050,1920],
+  [3870,2170],
+  [3790,2440],
+  [3230,2440],
+  [2900,2570],
+  [2610,2430],
+  [2270,2510],
+  [2000,2380],
+  [1650,2510],
+  [1280,2460],
+  [960,2290],
+  [1050,1980],
+  [820,1760],
+  [890,1470]
+]
+
+export const roads = [
+  loop,
+  [
+    [890,1470],
+    [1210,1510],
+    [1530,1380],
+    [1770,1490],
+    [2020,1450],
+    [2270,1560],
+    [2470,1540],
+    [2750,1610],
+    [3020,1440],
+    [3300,1430],
+    [3600,1270],
+    [4020,1310]
+  ],
+  [
+    [1800,890],
+    [1710,1160],
+    [1770,1490],
+    [1590,1760],
+    [1660,2000],
+    [1850,2210],
+    [1650,2510]
+  ],
+  [
+    [2470,660],
+    [2420,930],
+    [2170,1180],
+    [2270,1560],
+    [2510,1820],
+    [2580,2050],
+    [2490,2250],
+    [2610,2430]
+  ],
+  [
+    [3210,770],
+    [3060,1000],
+    [3290,1190],
+    [3300,1430],
+    [3220,1700],
+    [3060,1870],
+    [3170,2150],
+    [3230,2440]
+  ],
+  [
+    [1050,1980],
+    [1400,1880],
+    [1660,2000],
+    [1940,1930],
+    [2180,2020],
+    [2580,2050],
+    [2840,1910],
+    [3060,1870]
+  ]
+]
+
+export const paths = [
+  [
+    [1020,1120],
+    [790,1050],
+    [630,940]
+  ],
+  [
+    [2470,660],
+    [2650,600],
+    [2670,470]
+  ],
+  [
+    [3020,1440],
+    [3110,1540],
+    [3140,1670]
+  ],
+  [
+    [1280,2460],
+    [1230,2590],
+    [1090,2630]
+  ],
+  [
+    [3790,2440],
+    [3850,2350],
+    [3990,2310]
+  ],
+  [
+    [1400,850],
+    [1330,690],
+    [1450,560]
+  ],
+  [
+    [3930,1620],
+    [4120,1510],
+    [4370,1540]
+  ],
+  [
+    [2900,2570],
+    [2980,2690],
+    [2930,2840]
+  ]
+]
+
+export const river = [
+  [3470,1660],
+  [3590,1780],
+  [3430,1990],
+  [3530,2160],
+  [3530,2570],
+  [3410,2700],
+  [3470,3030]
+]
+
+export const bridges = [
+  [3530,2440],
+  [3510,1885]
+]
+
+export const houses = [
+  [2820,1270,1],
+  [2980,1140,0],
+  [3120,1190,2],
+  [3140,1350,1],
+  [3380,1320,0],
+  [3450,1550,2],
+  [2880,1010,1],
+  [2020,1210,0],
+  [1830,1630,2],
+  [1200,1330,1],
+  [1310,1680,0],
+  [2260,780,2],
+  [2820,660,0],
+  [920,2120,1],
+  [1710,2290,2],
+  [2680,2270,0],
+  [3130,2640,1],
+  [3890,2070,2],
+  [3810,1400,0],
+  [3720,860,1],
+  [740,1340,2],
+  [1160,860,0],
+  [1560,1060,1],
+  [2770,2150,2]
+]
+
+export const obstacles = [
+  ...houses.map(([x,y])=>[x,y-28,55]),
+  [1940,1300,83],
+  [2980,1260,86],
+  [2470,554,60],
+  [2220,1320,32],
+  [2370,1320,32],
+  [1190,2240,105],
+  [1370,2190,117],
+  [1550,2250,100],
+  [2860,1490,43],
+  [3290,1580,43]
+]
+
+export function seeded(seed) {
+  return function random() {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0
+    return seed/4294967296
+  }
+}
+
+export function inside(x,y,polygon=coast) {
+  let hit = false
+  let a = polygon.at(-1)
+  for (const b of polygon) {
+    if ((a[1]>y)!==(b[1]>y)) {
+      const cross = a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])
+      if (x<cross) hit = !hit
+    }
+    a = b
+  }
+  return hit
+}
+
+export function lineDistance(x,y,line) {
+  let best = Infinity
+  for (let i=1;i<line.length;i++) {
+    const [a,b] = line[i-1]
+    const dx = line[i][0]-a
+    const dy = line[i][1]-b
+    const t = ((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)
+    const k = Math.max(0,Math.min(1,t))
+    const u = x-a-k*dx
+    const v = y-b-k*dy
+    best = Math.min(best,u*u+v*v)
+  }
+  return Math.sqrt(best)
+}
+
+export function onRoad(x,y) {
+  return roads.some(line=>lineDistance(x,y,line)<54)
+}
+
+export function overBridge(x,y) {
+  return bridges.some(([a,b])=>Math.abs(x-a)<185 && Math.abs(y-b)<51)
+}
+
+export function distance(a,b) {
+  return Math.hypot(a.x-b.x,a.y-b.y)
+}
+
+export const angle = Math.atan2(-57,94)
+
+function task(kind,x,y,rotation=0) {
+  return {
+    kind,
+    x,
+    y,
+    rotation,
+    done:false
+  }
+}
+
+export function commissions() {
+  const list = []
+  for (let i=-6;i<=2;i++) {
+    list.push(task(0,2500+i*94,1530+i*57*-1,angle))
+  }
+  paths.forEach((path,i)=>{
+    const [x,y] = path.at(-1)
+    list.push(task(i<5?1:2,x,y,[0,0,0,0,0,.2,1.2,-.4][i]))
+  })
+  return list
+}
+
+export const names = [
+  "Mend the King's Road",
+  "The Missing Buttons",
+  "Bind the Border"
+]
+
+export const totals = [9,5,3]
+
+export function counts(state) {
+  const result = [0,0,0]
+  for (const item of state.tasks) {
+    if (item.done) result[item.kind]++
+  }
+  return result
+}
+
+// Leave the junction open for turning and parking. Only the last
+// stretch of each button trail is too narrow for the rear axle.
+const walkingTrails = paths.slice(0,5).map(path=>path.slice(1))
+
+export function footpath(x,y) {
+  return walkingTrails.some(trail=>lineDistance(x,y,trail)<32)
+}
+
+export function blocked(state,x,y,riding=state.riding) {
+  if (!inside(x,y)) return true
+  if (riding && footpath(x,y)) return true
+  if (!overBridge(x,y) && lineDistance(x,y,river)<112) return true
+  for (const [a,b,r] of obstacles) {
+    if ((x-a)**2+(y-b)**2<(r+(riding?14:3))**2) return true
+  }
+  for (const item of state.tasks) {
+    if (item.kind===1) {
+      if (riding && Math.hypot(x-item.x,y-item.y)<89) return true
+      continue
+    }
+    if (item.done) continue
+    const dx = x-item.x
+    const dy = y-item.y
+    const c = Math.cos(item.rotation)
+    const s = Math.sin(item.rotation)
+    if (Math.abs(dx*c+dy*s)<56 && Math.abs(dy*c-dx*s)<49) return true
+  }
+  return false
+}
+
+export function nearest(state,local=false) {
+  let best
+  let limit = Infinity
+  for (const item of state.tasks) {
+    if (item.done) continue
+    const d = distance(state,item)
+    if (local && d>(item.kind===1?119:147)) continue
+    if (d<limit) {
+      limit = d
+      best = item
+    }
+  }
+  return best
+}
+
+export function fresh() {
+  return {
+    x:2440,
+    y:1450,
+    bike:null,
+    riding:true,
+    facing:1,
+    motion:0,
+    time:0,
+    stride:0,
+    tasks:commissions(),
+    focus:null,
+    progress:0,
+    pickup:0,
+    effects:[],
+    target:null,
+    paused:false,
+    atlas:false,
+    victory:0,
+    won:false,
+    notice:"",
+    timeout:0
+  }
+}
+
+export function toggleRide(state) {
+  if (state.riding) {
+    state.bike = {
+      x:state.x,
+      y:state.y,
+      facing:state.facing
+    }
+    state.riding = false
+    return true
+  }
+  if (distance(state,state.bike)>130) return false
+  state.x = state.bike.x
+  state.y = state.bike.y
+  state.bike = null
+  state.riding = true
+  return true
+}
+
+export function recall(state) {
+  if (state.riding) return
+  for (let radius=60;radius<=240;radius+=30) {
+    for (let i=0;i<12;i++) {
+      const x = state.x+Math.cos(i*Math.PI/6)*radius
+      const y = state.y+Math.sin(i*Math.PI/6)*radius
+      if (!blocked(state,x,y,true)) {
+        state.bike = {x,y,facing:state.facing}
+        return true
+      }
+    }
+  }
+  return false
+}
+
+export function move(state,dx,dy,dt) {
+  const length = Math.hypot(dx,dy)
+  state.motion = 0
+  if (!length) return
+  if (dx) state.facing = Math.sign(dx)
+  const speed = state.riding ? (onRoad(state.x,state.y)?390:245) : 164
+  const step = dt*speed/length
+  const x = state.x+dx*step
+  const y = state.y+dy*step
+  if (x!==state.x && !blocked(state,x,state.y)) {
+    state.x = x
+    state.motion = 1
+  }
+  if (y!==state.y && !blocked(state,state.x,y)) {
+    state.y = y
+    state.motion = 1
+  }
+  state.stride += state.motion*step*length/22
+}
+
+export function work(state,held,dt) {
+  const item = nearest(state,true)
+  if (state.focus!==item) {
+    state.progress = 0
+    state.focus = item
+  }
+  if (!item) return
+  if (item.kind===1) {
+    if (state.riding || distance(state,item)>56) return
+    state.pickup = 1.6
+  } else {
+    if (!held) {
+      state.progress = 0
+      return
+    }
+    state.progress += dt/.85
+    if (state.progress<1) return
+  }
+  item.done = true
+  state.progress = 0
+  if (state.tasks.every(t=>t.done)) {
+    state.won = true
+    state.victory = 6
+  }
+  return item
+}
