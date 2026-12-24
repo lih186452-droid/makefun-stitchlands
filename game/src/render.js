@@ -1,15 +1,72 @@
 import {
-  width,height,coast,places,loop,roads,paths,
-  river,bridges,houses,obstacles,inside,seeded,
-  lineDistance,onRoad,counts,nearest,names,totals,distance
+  width,
+  height,
+  coast,
+  places,
+  loop,
+  roads,
+  paths,
+  river,
+  bridges,
+  houses,
+  obstacles,
+  inside,
+  seeded,
+  lineDistance,
+  onRoad,
+  counts,
+  nearest,
+  names,
+  totals
 } from "./world.js"
 import {
-  ink,dark,cream,paper,snow,gold,brass,red,wine,coral,
-  teal,mint,sky,blue,wood,oak,shade,fields,
-  sheet,at,end,trace,poly,line,dash,
-  oval,dot,box,arc,curve,shadow,setup,rough,
-  text,label,weave,hatch,button,eye,needle,
-  thread,spark,pennant,card,banner,spool
+  ink,
+  dark,
+  cream,
+  paper,
+  snow,
+  gold,
+  brass,
+  red,
+  wine,
+  coral,
+  teal,
+  mint,
+  sky,
+  blue,
+  wood,
+  oak,
+  shade,
+  fields,
+  sheet,
+  at,
+  end,
+  trace,
+  poly,
+  line,
+  dash,
+  oval,
+  dot,
+  box,
+  arc,
+  curve,
+  shadow,
+  setup,
+  rough,
+  text,
+  label,
+  weave,
+  hatch,
+  button,
+  eye,
+  needle,
+  thread,
+  fiber,
+  spark,
+  pennant,
+  card,
+  banner,
+  spool
 } from "./art.js"
 
 const cloth = coast.flat()
@@ -187,7 +244,6 @@ function ribbon(c) {
   }
 }
 
-// A distant ridge visible above the cut edge of the waterfall.
 function ridge(c) {
   at(c,3002,2050,-.035)
   rough(c,[
@@ -901,10 +957,60 @@ function rip(c,item,progress) {
   end(c)
 }
 
+// Anchor the ragged flap in tear coordinates. Rotate the free thread
+// back towards the prevailing wind so the gust crosses the road.
+function frayingEdge(c,state) {
+  const edge = state.windEdge
+  if (!edge || edge.done) return
+  const progress = state.focus===edge ? state.progress : 0
+  const growth = Math.min(1,state.windAge/30)
+  const slack = (1-progress)*(.35+.65*growth)
+  const t = state.time
+  const wind = 1+.12*Math.sin(t*2.3)+.07*Math.sin(t*5.1)
+  const h = 42*(1-progress*.8)
+  at(c,edge.x,edge.y,edge.rotation)
+  at(c,0,h)
+  const bite = 19*slack
+  rough(c,[
+    -25,0,
+    -16,5,
+    -11,2,
+    -6,bite,
+    1,4,
+    7,bite*.8,
+    13,1,
+    22,-3,
+    2,-11
+  ],dark,2)
+  for (let i=0;i<6;i++) {
+    const x = -21+i*8
+    const y = 3+Math.sin(i*3)*5
+    const phase = t*4.2-i*.88
+    const length = (94+36*Math.sin(i*2.5))*wind*slack
+    at(c,x,y,-edge.rotation-.38+i*.16)
+    fiber(c,0,0,length,phase,[snow,gold,cream,coral,cream,snow][i])
+    end(c)
+  }
+  end(c)
+  end(c)
+  if (slack<.4) return
+  at(c,edge.x+97,edge.y+48,-.15)
+  for (let i=0;i<3;i++) {
+    const cycle = (t*.72+i*.33)%1
+    const x = cycle*90
+    const y = i*17+Math.sin(t*3+i)*5
+    c.globalAlpha = Math.sin(Math.PI*cycle)*slack
+    const path = [x,y,x+22,y+5,x+64,y-14,x+48,y-20]
+    curve(c,path,ink,4)
+    curve(c,path,snow,2)
+  }
+  end(c)
+}
+
 function tasks(c,state) {
   for (const item of state.tasks) {
     if (item.kind===1) {
-      if (!item.done && !(state.pickup && distance(item,state)<80)) {
+      if (!item.done) {
         shadow(c,item.x,item.y,24,7)
         const y = item.y-27+5*Math.sin(state.time*3)
         button(c,item.x,y,23,gold,state.time*.34)
@@ -914,6 +1020,7 @@ function tasks(c,state) {
       rip(c,item,item===state.focus?state.progress:0)
     }
   }
+  frayingEdge(c,state)
 }
 
 function pull(c,state) {
@@ -993,11 +1100,13 @@ function marker(c,x,y,s) {
 }
 
 function repairs(c,state,small) {
-  const [road,,seams] = counts(state)
+  const [road] = counts(state)
   const w = small?49:17
-  if (seams) {
-    const limit = Math.round((loop.length-1)*seams/3)+1
-    const path = loop.slice(0,limit).flat()
+  const seams = state.tasks.filter(t=>t.kind===2)
+  const bounds = [0,8,16,loop.length-1]
+  for (let i=0;i<seams.length;i++) {
+    if (!seams[i].done) continue
+    const path = loop.slice(bounds[i],bounds[i+1]+1).flat()
     line(c,path,wine,w+7)
     line(c,path,red,w)
     dash(c,path,cream,w*.24,32,21)
@@ -1157,7 +1266,7 @@ function commission(c,state,near) {
   const kind = activeKind(state,near)
   const amount = counts(state)[kind]
   const compact = state.shot==="cover"
-  at(c,25,compact?665:637,-.023,compact?.82:1)
+  at(c,25,compact?665:637,-.023,compact ? .82 : 1)
   card(c,315,145)
   dot(c,154,3,9,wine)
   dot(c,157,0,7,red,ink,2)

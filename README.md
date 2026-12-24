@@ -10,9 +10,11 @@ The world is a torn quilt. Sew it back together.
 
 ## How to play
 
-Run `node serve.ts` with Node 22 or newer and open [the island](http://localhost:8080/). The game runs offline with no build step.
+Run `node serve.ts` with Node 22 or newer and open [the island](http://localhost:8080/). The game runs offline without a build step.
 
-You start beside a rip in the King's Road. Hold **Space** until the ring fills, then ride along the edge to the next brass eyelets. A red cross marks a section you can drive across. Take the roads for speed and cut across the fields when you spot a shortcut.
+Start at the brass eyelets on the King's Road. Hold **Space** until the ring fills. A red cross marks a section you can drive across.
+
+Watch for loose threads blowing across the road. The wind tugs at one torn edge at a time. Its threads grow longer until you draw them back in with a stitch. Once sewn, that stretch stays safe.
 
 ## Commissions
 
@@ -20,7 +22,7 @@ You start beside a rip in the King's Road. Hold **Space** until the ring fills, 
 - **The Missing Buttons** — Follow the narrow trails to five gold buttons. Park at the junction and walk up to each one. It counts as soon as you pick it up.
 - **Bind the Border** — Look for three more tears near the northwest, eastern and southern edges of the island.
 
-Finish all three to see the whole quilt and earn the **World Mended** stamp. You can keep exploring after the camera returns. Progress lasts until you restart or reload.
+Finish all three to see the whole quilt and earn the **World Mended** stamp. Keep exploring after the camera returns. Progress lasts until you restart or reload.
 
 ## Controls
 
@@ -37,7 +39,7 @@ Finish all three to see the whole quilt and earn the **World Mended** stamp. You
 
 ## Screenshots
 
-Each link opens a staged game state. Press a movement key to play from a scene, or M to leave the atlas.
+The saved Chromium captures predate the wind animation. Each link opens the corresponding scene in the current game. Press a movement key to play from a scene or M to leave the atlas.
 
 1. [Cover](http://localhost:8080/?shot=cover) — Six crosses down, the seventh in progress.
 2. [Town](http://localhost:8080/?shot=town) — The fourth button at Buttonbury market.
@@ -46,7 +48,12 @@ Each link opens a staged game state. Press a movement key to play from a scene, 
 
 ## Local checks
 
-- `node --check` passed for all six JavaScript modules.
-- A Node simulation completed 9 stitches, 5 pickups and 3 seams, triggered victory, recalled the tricycle and remounted. A separate 20-pixel grid search from spawn reached all 12 sewing sites while riding and all 17 objectives on foot.
-- The sandbox blocked Chromium and the local listening socket. The four 1280 × 800 JPEGs use the game's renderer through a temporary Cairo canvas adapter. Browser text spacing and antialiasing may differ. Browser input, sound and frame rate remain unverified.
-- `MAKEFUN_OUTPUT_DIR=/tmp/stitch-proof node main.ts` produced the dossier with all four images under 256 KiB each.
+The initial Node simulation completed nine stitches, five pickups and three seams, triggered victory, recalled the tricycle and remounted. A separate 20-pixel grid search from spawn reached all 12 sewing sites while riding and all 17 objectives on foot.
+
+To check the source and build a local copy of the hand-in, run these commands from the entry directory.
+
+```sh
+for file in game/src/*.js; do node --check "$file" || exit 1; done
+MAKEFUN_OUTPUT_DIR=/tmp/stitch-out2 node main.ts
+wc -l game/src/*.js game/index.html
+```

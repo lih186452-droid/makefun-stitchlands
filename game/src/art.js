@@ -36,6 +36,12 @@ export function sheet(w,h) {
   return canvas.getContext("2d")
 }
 
+export function setup(c) {
+  c.lineCap = "round"
+  c.lineJoin = "round"
+  c.textBaseline = "middle"
+}
+
 export function at(c,x,y,rotation=0,sx=1,sy=sx) {
   c.save()
   c.translate(x,y)
@@ -117,13 +123,7 @@ export function shadow(c,x,y,w,h) {
   oval(c,x-w*.24,y+4,w,h,shade,null,0,-.12)
 }
 
-export function setup(c) {
-  c.lineCap = "round"
-  c.lineJoin = "round"
-  c.textBaseline = "middle"
-}
-
-// A second, lightly misplaced pen pass along cut edges.
+// The second pen stroke follows the same corners on every frame.
 export function rough(c,points,fill,size=3,color=ink) {
   const copy = points.map((v,i)=>v+Math.sin(v*7+i*13)*1.65)
   poly(c,points,fill,color,size)
@@ -225,6 +225,24 @@ export function thread(c,points,w=10,curved=false) {
     end(c)
   }
   end(c)
+}
+
+// Lift the free end with a second wave delayed along the fiber.
+export function fiber(c,x,y,length,phase,color=cream) {
+  const bend = 12*Math.sin(phase)
+  const tip = 16*Math.sin(phase-1.7)
+  const points = [
+    x,y,
+    x+length*.26,y-24+bend,
+    x+length*.65,y+8-bend,
+    x+length,y-15+tip
+  ]
+  curve(c,points,ink,5.5)
+  curve(c,points,color,3)
+  line(c,[
+    x+length,y-15+tip,
+    x+length+7,y-19+tip
+  ],color,1.8)
 }
 
 export function spark(c,x,y,r,color=snow) {

@@ -6,7 +6,8 @@ import {
   recall,
   work,
   distance,
-  nearest
+  nearest,
+  advanceWind
 } from "./world.js"
 import {stage,views} from "./shots.js"
 import {
@@ -45,7 +46,7 @@ function burst(state,item) {
 function updateEffects(state,dt) {
   if (state.motion && state.riding && Math.random()<dt*23) {
     state.effects.push({
-      x:state.x-70*state.facing,
+      x:state.x-82*state.facing,
       y:state.y-7,
       vx:-state.facing*42,
       vy:-30-Math.random()*35,
@@ -62,7 +63,25 @@ function updateEffects(state,dt) {
   state.effects = state.effects.filter(p=>p.life>0)
 }
 
+function travel(state,keys,dt) {
+  const down = (a,b)=>Number(keys.has(a)||keys.has(b))
+  const dx = down("KeyD","ArrowRight")-down("KeyA","ArrowLeft")
+  const dy = down("KeyS","ArrowDown")-down("KeyW","ArrowUp")
+  move(state,dx,dy,dt)
+  if (state.riding && (dx || dy) && state.timeout<=0) {
+    const aheadX = state.x+dx*28
+    const aheadY = state.y+dy*28
+    if (footpath(aheadX,aheadY)) {
+      notify(state,"Narrow trail  •  E to dismount")
+    }
+  }
+  if (state.target && distance(state,state.target)<45) {
+    state.target = null
+  }
+}
+
 export function update(state,keys,dt) {
+  if (state.paused || state.atlas) return
   state.time += dt
   state.timeout -= dt
   state.pickup = Math.max(0,state.pickup-dt)
@@ -70,17 +89,7 @@ export function update(state,keys,dt) {
     state.victory = Math.max(0,state.victory-dt)
     state.motion = 0
   } else {
-    const down = (a,b)=>Number(keys.has(a)||keys.has(b))
-    const dx = down("KeyD","ArrowRight")-down("KeyA","ArrowLeft")
-    const dy = down("KeyS","ArrowDown")-down("KeyW","ArrowUp")
-    move(state,dx,dy,dt)
-    if (state.riding && (dx || dy) && state.timeout<=0) {
-      const aheadX = state.x+dx*28
-      const aheadY = state.y+dy*28
-      if (footpath(aheadX,aheadY)) {
-        notify(state,"Narrow trail  •  E to dismount")
-      }
-    }
+    travel(state,keys,dt)
     const result = work(state,keys.has("Space"),dt)
     if (result) {
       burst(state,result)
@@ -90,9 +99,7 @@ export function update(state,keys,dt) {
         state.target = null
       }
     }
-    if (state.target && distance(state,state.target)<45) {
-      state.target = null
-    }
+    advanceWind(state,dt)
   }
   updateEffects(state,dt)
   birds(state.time)
@@ -105,7 +112,7 @@ function smooth(t) {
 export function camera(state) {
   if (state.atlas) return views.atlas
   if (state.shot) return views[state.shot]
-  const rideScale = state.riding?.86:1.03
+  const rideScale = state.riding ? .86 : 1.03
   const k = smooth(Math.min(1,state.victory/1.4,(6-state.victory)/1.6))
   const [x,y,z] = views.atlas
   return [
@@ -114,6 +121,40 @@ export function camera(state) {
     rideScale+(z-rideScale)*k
   ]
 }
+
+function destination(state,view,x,y) {
+  const overMap = x>=mini.x && y>=mini.y &&
+    x<=mini.x+mini.w && y<=mini.y+mini.h
+  if (!state.atlas && overMap) {
+    state.target = mapPoint(x,y)
+  } else {
+    state.target = {
+      x:view[0]+(x-640)/view[2],
+      y:view[1]+(y-400)/view[2]
+    }
+  }
+  state.target.x = Math.max(0,Math.min(4800,state.target.x))
+  state.target.y = Math.max(0,Math.min(3200,state.target.y))
+  state.atlas = false
+}
+
+const allowed = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "KeyE",
+  "KeyM",
+  "KeyQ",
+  "KeyR",
+  "KeyP",
+  "Escape",
+  "Space"
+])
 
 function boot() {
   const canvas = document.querySelector("canvas")
@@ -124,27 +165,12 @@ function boot() {
   const query = new URLSearchParams(location.search)
   let state = stage(query.get("shot"))
   const keys = new Set()
-  const allowed = new Set([
-    "ArrowUp",
-    "ArrowDown",
-    "ArrowLeft",
-    "ArrowRight",
-    "KeyW",
-    "KeyA",
-    "KeyS",
-    "KeyD",
-    "KeyE",
-    "KeyM",
-    "KeyQ",
-    "KeyR",
-    "KeyP",
-    "Escape",
-    "Space"
-  ])
+  let dirty = true
 
   function resume() {
     awaken()
     state.shot = null
+    dirty = true
   }
 
   window.addEventListener("keydown",event=>{
@@ -160,7 +186,7 @@ function boot() {
       keys.clear()
       return
     }
-    if (code==="Escape" && state.atlas) {
+    if (code==="Escape" && state.atlas && !state.paused) {
       state.atlas = false
       return
     }
@@ -196,36 +222,18 @@ function boot() {
     const view = camera(state)
     resume()
     if (state.paused || state.victory) return
-    if (!state.atlas && x>=mini.x && y>=mini.y) {
-      state.target = mapPoint(x,y)
-    } else {
-      state.target = {
-        x:view[0]+(x-640)/view[2],
-        y:view[1]+(y-400)/view[2]
-      }
-    }
-    state.target.x = Math.max(0,Math.min(4800,state.target.x))
-    state.target.y = Math.max(0,Math.min(3200,state.target.y))
-    if (state.atlas) state.atlas = false
+    destination(state,view,x,y)
   })
 
   let last = performance.now()
-  let frozen = false
   function frame(now) {
     const dt = Math.max(0,Math.min(.05,(now-last)/1000))
     last = now
     const still = state.shot || state.paused || state.atlas
-    if (!still) {
-      update(state,keys,dt)
-    }
-    if (!still || !frozen || state.paused!==frozen.paused ||
-        state.atlas!==frozen.atlas || state.shot!==frozen.shot) {
+    if (!still) update(state,keys,dt)
+    if (!still || dirty) {
       draw(state,camera(state),nearest(state,true))
-    }
-    frozen = still && {
-      paused:state.paused,
-      atlas:state.atlas,
-      shot:state.shot
+      dirty = false
     }
     requestAnimationFrame(frame)
   }

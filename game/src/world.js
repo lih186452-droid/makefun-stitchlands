@@ -1,4 +1,3 @@
-// Distances are measured in cloth pixels. Coordinates refer to ground contact.
 export const width = 4800
 export const height = 3200
 
@@ -251,13 +250,14 @@ export function seeded(seed) {
 
 export function inside(x,y,polygon=coast) {
   let hit = false
-  let a = polygon.at(-1)
-  for (const b of polygon) {
-    if ((a[1]>y)!==(b[1]>y)) {
-      const cross = a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])
-      if (x<cross) hit = !hit
+  let previous = polygon.at(-1)
+  for (const point of polygon) {
+    const [a,b] = previous
+    const [u,v] = point
+    if ((b>y)!==(v>y) && x<a+(u-a)*(y-b)/(v-b)) {
+      hit = !hit
     }
-    a = b
+    previous = point
   }
   return hit
 }
@@ -268,10 +268,10 @@ export function lineDistance(x,y,line) {
     const [a,b] = line[i-1]
     const dx = line[i][0]-a
     const dy = line[i][1]-b
-    const t = ((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)
-    const k = Math.max(0,Math.min(1,t))
-    const u = x-a-k*dx
-    const v = y-b-k*dy
+    const projection = (x-a)*dx+(y-b)*dy
+    const t = Math.max(0,Math.min(1,projection/(dx*dx+dy*dy||1)))
+    const u = x-a-t*dx
+    const v = y-b-t*dy
     best = Math.min(best,u*u+v*v)
   }
   return Math.sqrt(best)
@@ -304,11 +304,12 @@ function task(kind,x,y,rotation=0) {
 export function commissions() {
   const list = []
   for (let i=-6;i<=2;i++) {
-    list.push(task(0,2500+i*94,1530+i*57*-1,angle))
+    list.push(task(0,2500+i*94,1530-i*57,angle))
   }
   paths.forEach((path,i)=>{
     const [x,y] = path.at(-1)
-    list.push(task(i<5?1:2,x,y,[0,0,0,0,0,.2,1.2,-.4][i]))
+    const rotation = [.2,1.2,-.4][i-5] || 0
+    list.push(task(i<5?1:2,x,y,rotation))
   })
   return list
 }
@@ -329,12 +330,18 @@ export function counts(state) {
   return result
 }
 
-// Leave the junction open for turning and parking. Only the last
-// stretch of each button trail is too narrow for the rear axle.
 const walkingTrails = paths.slice(0,5).map(path=>path.slice(1))
 
 export function footpath(x,y) {
   return walkingTrails.some(trail=>lineDistance(x,y,trail)<32)
+}
+
+function touchesTear(item,x,y) {
+  const dx = x-item.x
+  const dy = y-item.y
+  const c = Math.cos(item.rotation)
+  const s = Math.sin(item.rotation)
+  return Math.abs(dx*c+dy*s)<56 && Math.abs(dy*c-dx*s)<49
 }
 
 export function blocked(state,x,y,riding=state.riding) {
@@ -347,14 +354,9 @@ export function blocked(state,x,y,riding=state.riding) {
   for (const item of state.tasks) {
     if (item.kind===1) {
       if (riding && Math.hypot(x-item.x,y-item.y)<89) return true
-      continue
+    } else if (!item.done && touchesTear(item,x,y)) {
+      return true
     }
-    if (item.done) continue
-    const dx = x-item.x
-    const dy = y-item.y
-    const c = Math.cos(item.rotation)
-    const s = Math.sin(item.rotation)
-    if (Math.abs(dx*c+dy*s)<56 && Math.abs(dy*c-dx*s)<49) return true
   }
   return false
 }
@@ -395,7 +397,23 @@ export function fresh() {
     victory:0,
     won:false,
     notice:"",
-    timeout:0
+    timeout:0,
+    windAge:0,
+    windEdge:null
+  }
+}
+
+// A gust catches one exposed edge. Finished stitches hold permanently.
+export function advanceWind(state,dt) {
+  if (!state.windEdge || state.windEdge.done) {
+    const open = state.tasks.filter(t=>!t.done && t.kind!==1)
+    const candidates = open.filter(t=>t!==state.focus)
+    candidates.sort((a,b)=>distance(a,state)-distance(b,state))
+    state.windEdge = candidates[0] || open[0]
+    state.windAge = 0
+  }
+  if (state.windEdge) {
+    state.windAge = Math.min(30,state.windAge+dt)
   }
 }
 
@@ -409,7 +427,7 @@ export function toggleRide(state) {
     state.riding = false
     return true
   }
-  if (distance(state,state.bike)>130) return false
+  if (!state.bike || distance(state,state.bike)>130) return false
   state.x = state.bike.x
   state.y = state.bike.y
   state.bike = null
